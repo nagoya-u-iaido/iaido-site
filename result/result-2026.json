@@ -2,6 +2,30 @@
 	"year":"r8",
 	"yearName":"令和8年度",
 	"game":[ 
+				{
+			"gameName":"第41回全日本学生居合道大会",
+			"individual":[
+				{
+					"part":"個人戦",
+					"result":[
+						{"rank":"初戦敗退","name":"髙瀬晶"},
+						{"rank":"初戦敗退","name":"田上陽大"}
+						 ]
+				}
+			],
+			"team":[
+				{
+					"part":"団体戦",
+					"match":[
+						{"round":"一戦目","opponent":"成蹊大学","ourPoints":5,"opponentPoints":0},
+						{"round":"二戦目","opponent":"青山学院大学","ourPoints":0,"opponentPoints":5}
+					],
+					"result":"二回戦敗退",
+					"member":["大橋弘聖","深澤志","五十嵐大翔","髙瀬晶","日比野紗和"]
+				
+				}
+			]
+		},
 			{
 			"gameName":"第35回無双直伝英信流岩浪会会長杯",
 			"individual":[
