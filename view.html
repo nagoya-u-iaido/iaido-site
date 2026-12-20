@@ -245,7 +245,7 @@
           const editBox = document.createElement("div");
           editBox.className = "edit-box";
           editBox.innerHTML = `
-            <p class="desc">投稿時に設定したパスワードを入力して内容を更新できます</p>
+            <p class="desc">投稿時に設定したパスワードを入力して内容を更新・削除できます</p>
             <div class="edit-row">
               <label style="font-size:0.8rem;">代</label>
               <input type="text" class="short-input e-gen" inputmode="numeric" value="${post.generation}" />
@@ -263,6 +263,7 @@
             <div class="edit-row" style="margin-bottom:0;">
               <input type="password" class="e-pass" placeholder="編集用パスワード" style="flex:1;min-width:160px;" />
               <button type="button" class="btn-sq btn-primary e-save">更新する</button>
+              <button type="button" class="btn-sq e-delete" style="color:var(--req);border-color:var(--req);">削除する</button>
             </div>
             <div class="desc e-msg" style="margin-top:6px;color:var(--req);"></div>
           `;
@@ -283,69 +284,4 @@
             }
             msgEl.textContent = "更新中...";
 
-            const { data: ok, error } = await sb.rpc("update_post_with_password", {
-              p_id: post.id,
-              p_password: pass,
-              p_generation: newGen,
-              p_accuracy: newAcc,
-              p_tags: post.tags || [],
-              p_body: newBody,
-              p_supplement: newNote
-            });
-
-            if (error) {
-              msgEl.textContent = `エラー：${error.message}`;
-              return;
-            }
-            if (!ok) {
-              msgEl.textContent = "パスワードが一致しません。";
-              return;
-            }
-            editingPostId = null;
-            await loadPosts();
-          };
-          card.appendChild(editBox);
-        }
-
-        listEl.appendChild(card);
-      });
-    }
-
-    document.getElementById("keywordInput").oninput = renderPosts;
-    document.getElementById("modeOrBtn").onclick = () => {
-      tagMode = "OR";
-      document.getElementById("modeOrBtn").classList.add("active");
-      document.getElementById("modeAndBtn").classList.remove("active");
-      renderPosts();
-    };
-    document.getElementById("modeAndBtn").onclick = () => {
-      tagMode = "AND";
-      document.getElementById("modeAndBtn").classList.add("active");
-      document.getElementById("modeOrBtn").classList.remove("active");
-      renderPosts();
-    };
-    document.getElementById("sortNewBtn").onclick = () => {
-      sortMode = "NEW";
-      document.getElementById("sortNewBtn").classList.add("active");
-      document.getElementById("sortAccBtn").classList.remove("active");
-      renderPosts();
-    };
-    document.getElementById("sortAccBtn").onclick = () => {
-      sortMode = "ACC";
-      document.getElementById("sortAccBtn").classList.add("active");
-      document.getElementById("sortNewBtn").classList.remove("active");
-      renderPosts();
-    };
-    document.getElementById("resetBtn").onclick = () => {
-      document.getElementById("keywordInput").value = "";
-      selectedUppers.clear();
-      selectedLowers.clear();
-      renderTagFilters();
-      renderPosts();
-    };
-
-    renderTagFilters();
-    loadPosts();
-  </script>
-</body>
-</html>
+            const
