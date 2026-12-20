@@ -248,7 +248,7 @@
           const editBox = document.createElement("div");
           editBox.className = "edit-box";
           editBox.innerHTML = `
-            <p class="desc">投稿時に設定したパスワードを入力して内容を更新できます</p>
+            <p class="desc">投稿時に設定したパスワードを入力して内容を更新・削除できます</p>
             <div class="edit-row">
               <label style="font-size:0.8rem;">代</label>
               <input type="text" class="short-input e-gen" inputmode="numeric" value="${post.generation}" />
@@ -266,6 +266,7 @@
             <div class="edit-row" style="margin-bottom:0;">
               <input type="password" class="e-pass" placeholder="編集用パスワード" style="flex:1;min-width:160px;" />
               <button type="button" class="btn-sq btn-primary e-save">更新する</button>
+              <button type="button" class="btn-sq e-delete" style="color:var(--req);border-color:var(--req);">削除する</button>
             </div>
             <div class="desc e-msg" style="margin-top:6px;color:var(--req);"></div>
           `;
@@ -307,6 +308,34 @@
             editingPostId = null;
             await loadPosts();
           };
+
+          editBox.querySelector(".e-delete").onclick = async () => {
+            const msgEl = editBox.querySelector(".e-msg");
+            const pass = editBox.querySelector(".e-pass").value;
+            if (!pass) {
+              msgEl.textContent = "削除するにはパスワードを入力してください。";
+              return;
+            }
+            if (!confirm("この投稿を完全に削除しますか？")) return;
+
+            msgEl.textContent = "削除中...";
+            const { data: ok, error } = await sb.rpc("delete_post_with_password", {
+              p_id: post.id,
+              p_password: pass
+            });
+
+            if (error) {
+              msgEl.textContent = `エラー：${error.message}`;
+              return;
+            }
+            if (!ok) {
+              msgEl.textContent = "パスワードが一致しません。";
+              return;
+            }
+            editingPostId = null;
+            await loadPosts();
+          };
+
           card.appendChild(editBox);
         }
 
