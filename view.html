@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>投稿一覧</title>
+  <style>
+    :root {
+      --bg: #f4f4f4; --surface: #ffffff; --surface-sub: #eeeeee;
+      --text: #1a1a1a; --muted: #555555; --hint: #666666;
+      --border: #c6c6c6; --accent: #1a1a1a; --accent-text: #ffffff; --req: #c62828;
+    }
+    [data-theme="dark"] {
+      --bg: #121212; --surface: #1e1e1e; --surface-sub: #2a2a2a;
+      --text: #eeeeee; --muted: #aaaaaa; --hint: #9a9a9a;
+      --border: #404040; --accent: #eeeeee; --accent-text: #121212; --req: #ef5350;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 14px 60px; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .btn-sq { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 12px; border-radius: 2px; font-size: 0.84rem; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .field-label { font-size: 0.86rem; font-weight: 600; }
+    .desc { font-size: 0.74rem; color: var(--hint); margin: 0 0 6px; }
+    input[type="text"], input[type="password"], textarea { width: 100%; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 0; padding: 8px 10px; font-size: 0.9rem; font-family: inherit; }
+    input:focus, textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+    .short-input { width: 90px !important; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border: 1px solid var(--border); background: var(--surface-sub); color: var(--text); padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
+    .chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .mode-group { display: inline-flex; gap: 4px; align-items: center; }
+    .subtag-container { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .subtag-group { padding: 8px 10px; border: 1px solid var(--border); }
+    .subtag-title { font-size: 0.75rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 0.82rem; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; margin-bottom: 12px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 0.78rem; color: var(--muted); }
+    .card-header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .acc-pill { padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; font-weight: 600; font-size: 0.75rem; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .tag-static { font-size: 0.74rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .card-body { white-space: pre-wrap; font-size: 0.93rem; margin: 0 0 10px; }
+    .card-note { white-space: pre-wrap; font-size: 0.78rem; color: var(--muted); padding-top: 8px; margin: 0 0 10px; border-top: 1px dashed var(--border); }
+    .card-footer { display: flex; justify-content: flex-end; }
+    .edit-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .edit-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .empty-msg { text-align: center; padding: 32px 16px; font-size: 0.88rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>投稿一覧</h1>
+      <button type="button" class="btn-sq" id="themeBtn">ダーク切替</button>
+    </header>
+
+    <section class="panel">
+      <div class="field">
+        <div class="label-row">
+          <label for="keywordInput" class="field-label">語句検索（本文・補足）</label>
+          <button type="button" class="btn-sq" id="resetBtn" style="padding:3px 9px;font-size:0.76rem;">条件をリセット</button>
+        </div>
+        <p class="desc">スペース区切りで複数語句の絞り込みができます</p>
+        <input type="text" id="keywordInput" placeholder="例：鞘引き 教本" />
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <span class="field-label">タグで絞り込み</span>
+          <div class="mode-group">
+            <span class="desc" style="margin:0;">タグ条件：</span>
+            <button type="button" class="chip active" id="modeOrBtn">OR</button>
+            <button type="button" class="chip" id="modeAndBtn">AND</button>
+          </div>
+        </div>
+        <div class="chips" id="upperChips"></div>
+        <div class="subtag-container" id="subtagContainer"></div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <span id="countLabel">読み込み中...</span>
+      <div class="mode-group">
+        <span>並び替え：</span>
+        <button type="button" class="chip active" id="sortNewBtn">新着順</button>
+        <button type="button" class="chip" id="sortAccBtn">確度高い順</button>
+      </div>
+    </div>
+
+    <main id="postList"></main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./board-config.js"></script>
+  <script>
+    let posts = [];
+    let tagMode = "OR";
+    let sortMode = "NEW";
+    let editingPostId = null;
+    const selectedUppers = new Set();
+    const selectedLowers = new Map();
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.onclick = () => {
+      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "light" ? "ダーク切替" : "ライト切替";
+      renderPosts();
+    };
+
+    async function loadPosts() {
+      const { data, error } = await sb
+        .from("posts")
+        .select("id, created_at, updated_at, generation, accuracy, tags, body, supplement")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        document.getElementById("countLabel").textContent = "読み込みエラー";
+        document.getElementById("postList").innerHTML = `<div class="empty-msg">データの取得に失敗しました：${error.message}</div>`;
+        return;
+      }
+      posts = data || [];
+      renderPosts();
+    }
+
+    function renderTagFilters() {
+      const upperEl = document.getElementById("upperChips");
+      const subEl = document.getElementById("subtagContainer");
+      upperEl.innerHTML = "";
+      subEl.innerHTML = "";
+
+      TAG_CONFIG.forEach((grp) => {
+        const isSel = selectedUppers.has(grp.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (isSel ? " active" : "");
+        btn.textContent = grp.label;
+        btn.onclick = () => {
+          if (isSel) { selectedUppers.delete(grp.id); selectedLowers.delete(grp.id); }
+          else { selectedUppers.add(grp.id); selectedLowers.set(grp.id, new Set()); }
+          renderTagFilters();
+          renderPosts();
+        };
+        upperEl.appendChild(btn);
+
+        if (!isSel) return;
+        const box = document.createElement("div");
+        box.className = "subtag-group";
+        box.innerHTML = `<div class="subtag-title">${grp.label} の下位タグ</div>`;
+        const wrap = document.createElement("div");
+        wrap.className = "chips";
+        const lowers = selectedLowers.get(grp.id);
+        grp.children.forEach((child) => {
+          const cBtn = document.createElement("button");
+          cBtn.type = "button";
+          cBtn.className = "chip" + (lowers.has(child) ? " active" : "");
+          cBtn.textContent = child;
+          cBtn.onclick = () => {
+            lowers.has(child) ? lowers.delete(child) : lowers.add(child);
+            renderTagFilters();
+            renderPosts();
+          };
+          wrap.appendChild(cBtn);
+        });
+        box.appendChild(wrap);
+        subEl.appendChild(box);
+      });
+    }
+
+    function matchesTags(post) {
+      if (selectedUppers.size === 0) return true;
+      const conds = [];
+      TAG_CONFIG.forEach((grp) => {
+        if (!selectedUppers.has(grp.id)) return;
+        const lowers = selectedLowers.get(grp.id);
+        if (lowers.size > 0) {
+          lowers.forEach((c) => conds.push((p) => (p.tags || []).includes(`${grp.label} / ${c}`)));
+        } else {
+          conds.push((p) => (p.tags || []).some((t) => t === grp.label || t.startsWith(`${grp.label} / `)));
+        }
+      });
+      return tagMode === "AND" ? conds.every((f) => f(post)) : conds.some((f) => f(post));
+    }
+
+    function matchesKeyword(post) {
+      const q = document.getElementById("keywordInput").value.trim().toLowerCase();
+      if (!q) return true;
+      const words = q.split(/\s+/).filter(Boolean);
+      const hay = `${post.body || ""}\n${post.supplement || ""}`.toLowerCase();
+      return words.every((w) => hay.includes(w));
+    }
+
+    function renderPosts() {
+      const listEl = document.getElementById("postList");
+      const countEl = document.getElementById("countLabel");
+
+      let filtered = posts.filter((p) => matchesKeyword(p) && matchesTags(p));
+      filtered.sort((a, b) => sortMode === "ACC" ? (b.accuracy - a.accuracy || b.id - a.id) : new Date(b.created_at) - new Date(a.created_at));
+
+      countEl.textContent = `表示中：${filtered.length} 件 / 全 ${posts.length} 件`;
+      listEl.innerHTML = "";
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-msg">条件に一致する投稿がありません</div>`;
+        return;
+      }
+
+      filtered.forEach((post) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const accColor = getAccColor(post.accuracy);
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="card-header-left">
+              <span>${post.generation}代</span>
+              <span class="acc-pill" style="color:${accColor};">確度 ${post.accuracy}</span>
+            </div>
+            <span>${formatDate(post.created_at)}</span>
+          </div>
+          <div class="card-tags">${(post.tags || []).map((t) => `<span class="tag-static">${t}</span>`).join("")}</div>
+          <p class="card-body"></p>
+          ${post.supplement ? `<p class="card-note"></p>` : ""}
+          <div class="card-footer">
+            <button type="button" class="btn-sq edit-toggle-btn">${editingPostId === post.id ? "閉じる" : "編集"}</button>
+          </div>
+        `;
+
+        card.querySelector(".card-body").textContent = post.body;
+        if (post.supplement) card.querySelector(".card-note").textContent = `補足：${post.supplement}`;
+
+        card.querySelector(".edit-toggle-btn").onclick = () => {
+          editingPostId = editingPostId === post.id ? null : post.id;
+          renderPosts();
+        };
+
+        if (editingPostId === post.id) {
+          const editBox = document.createElement("div");
+          editBox.className = "edit-box";
+          editBox.innerHTML = `
+            <p class="desc">投稿時に設定したパスワードを入力して内容を更新できます</p>
+            <div class="edit-row">
+              <label style="font-size:0.8rem;">代</label>
+              <input type="text" class="short-input e-gen" inputmode="numeric" value="${post.generation}" />
+              <label style="font-size:0.8rem;">確度(1〜100)</label>
+              <input type="text" class="short-input e-acc" inputmode="numeric" value="${post.accuracy}" />
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label style="font-size:0.8rem;">本文</label>
+              <textarea class="e-body" style="min-height:80px;"></textarea>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label style="font-size:0.8rem;">補足</label>
+              <textarea class="e-note" style="min-height:60px;"></textarea>
+            </div>
+            <div class="edit-row" style="margin-bottom:0;">
+              <input type="password" class="e-pass" placeholder="編集用パスワード" style="flex:1;min-width:160px;" />
+              <button type="button" class="btn-sq btn-primary e-save">更新する</button>
+            </div>
+            <div class="desc e-msg" style="margin-top:6px;color:var(--req);"></div>
+          `;
+          editBox.querySelector(".e-body").value = post.body;
+          editBox.querySelector(".e-note").value = post.supplement || "";
+
+          editBox.querySelector(".e-save").onclick = async () => {
+            const msgEl = editBox.querySelector(".e-msg");
+            const pass = editBox.querySelector(".e-pass").value;
+            const newGen = Number(editBox.querySelector(".e-gen").value.replace(/[^0-9]/g, ""));
+            const newAcc = Math.min(100, Math.max(1, Number(editBox.querySelector(".e-acc").value.replace(/[^0-9]/g, ""))));
+            const newBody = editBox.querySelector(".e-body").value.trim();
+            const newNote = editBox.querySelector(".e-note").value.trim();
+
+            if (!newGen || !newBody || !pass) {
+              msgEl.textContent = "代・本文・パスワードを入力してください。";
+              return;
+            }
+            msgEl.textContent = "更新中...";
+
+            const { data: ok, error } = await sb.rpc("update_post_with_password", {
+              p_id: post.id,
+              p_password: pass,
+              p_generation: newGen,
+              p_accuracy: newAcc,
+              p_tags: post.tags || [],
+              p_body: newBody,
+              p_supplement: newNote
+            });
+
+            if (error) {
+              msgEl.textContent = `エラー：${error.message}`;
+              return;
+            }
+            if (!ok) {
+              msgEl.textContent = "パスワードが一致しません。";
+              return;
+            }
+            editingPostId = null;
+            await loadPosts();
+          };
+          card.appendChild(editBox);
+        }
+
+        listEl.appendChild(card);
+      });
+    }
+
+    document.getElementById("keywordInput").oninput = renderPosts;
+    document.getElementById("modeOrBtn").onclick = () => {
+      tagMode = "OR";
+      document.getElementById("modeOrBtn").classList.add("active");
+      document.getElementById("modeAndBtn").classList.remove("active");
+      renderPosts();
+    };
+    document.getElementById("modeAndBtn").onclick = () => {
+      tagMode = "AND";
+      document.getElementById("modeAndBtn").classList.add("active");
+      document.getElementById("modeOrBtn").classList.remove("active");
+      renderPosts();
+    };
+    document.getElementById("sortNewBtn").onclick = () => {
+      sortMode = "NEW";
+      document.getElementById("sortNewBtn").classList.add("active");
+      document.getElementById("sortAccBtn").classList.remove("active");
+      renderPosts();
+    };
+    document.getElementById("sortAccBtn").onclick = () => {
+      sortMode = "ACC";
+      document.getElementById("sortAccBtn").classList.add("active");
+      document.getElementById("sortNewBtn").classList.remove("active");
+      renderPosts();
+    };
+    document.getElementById("resetBtn").onclick = () => {
+      document.getElementById("keywordInput").value = "";
+      selectedUppers.clear();
+      selectedLowers.clear();
+      renderTagFilters();
+      renderPosts();
+    };
+
+    renderTagFilters();
+    loadPosts();
+  </script>
+</body>
+</html>

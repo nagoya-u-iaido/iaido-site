@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>投稿フォーム</title>
+  <style>
+    :root {
+      --bg: #f4f4f4; --surface: #ffffff; --surface-sub: #eeeeee;
+      --text: #1a1a1a; --muted: #555555; --hint: #666666;
+      --border: #c6c6c6; --accent: #1a1a1a; --accent-text: #ffffff;
+      --req: #c62828; --err-bg: #fdecea; --ok: #1b7a43; --track-bg: #dcdcdc;
+    }
+    [data-theme="dark"] {
+      --bg: #121212; --surface: #1e1e1e; --surface-sub: #2a2a2a;
+      --text: #eeeeee; --muted: #aaaaaa; --hint: #9a9a9a;
+      --border: #404040; --accent: #eeeeee; --accent-text: #121212;
+      --req: #ef5350; --err-bg: #3b1d1d; --ok: #66bb6a; --track-bg: #3a3a3a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 14px 60px; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .btn-sq { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 12px; border-radius: 2px; font-size: 0.85rem; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); padding: 9px 20px; font-size: 0.92rem; font-weight: 600; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .lead-note { font-size: 0.78rem; color: var(--hint); margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .field { margin-bottom: 20px; }
+    .field-label { display: flex; align-items: center; gap: 6px; font-size: 0.94rem; font-weight: 600; margin-bottom: 4px; }
+    .req { color: var(--req); font-weight: 700; }
+    .desc { font-size: 0.76rem; color: var(--hint); margin: 0 0 8px; line-height: 1.45; }
+    .detail-btn { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font-size: 0.74rem; margin-left: 4px; }
+    .q-icon { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid currentColor; font-size: 0.68rem; font-weight: 700; }
+    .detail-box { display: none; margin: 0 0 10px; padding: 8px 10px; background: var(--surface-sub); border-left: 2px solid var(--border); font-size: 0.76rem; color: var(--muted); }
+    .detail-box.open { display: block; }
+    input[type="text"], textarea { width: 100%; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 0; padding: 8px 10px; font-size: 0.92rem; font-family: inherit; }
+    input[type="text"]:focus, textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+    textarea { min-height: 110px; resize: vertical; }
+    .short-input { width: 110px !important; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border: 1px solid var(--border); background: var(--surface-sub); color: var(--text); padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
+    .chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .acc-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .acc-num-wrap { display: flex; align-items: center; gap: 4px; }
+    .acc-num-wrap input { width: 72px; padding: 6px 8px; font-weight: 600; text-align: right; }
+    .acc-slider { flex: 1; min-width: 160px; height: 6px; -webkit-appearance: none; appearance: none; background: var(--track-bg); cursor: pointer; }
+    .acc-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--acc-color, var(--accent)); border: 1px solid var(--surface); }
+    .acc-slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--acc-color, var(--accent)); border: 1px solid var(--surface); }
+    .acc-badge { font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--acc-color, var(--border)); color: var(--acc-color, var(--text)); font-weight: 600; }
+    .subtag-container { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .subtag-group { padding: 10px 12px; border: 1px solid var(--border); }
+    .subtag-title { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+    .error-banner { display: none; padding: 8px 10px; margin-bottom: 14px; border: 1px solid var(--req); background: var(--err-bg); color: var(--req); font-size: 0.82rem; }
+    .error-banner.show { display: block; }
+    .footer-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .status-msg { font-size: 0.82rem; color: var(--muted); }
+    .status-msg.ok { color: var(--ok); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>投稿フォーム</h1>
+      <button type="button" class="btn-sq" id="themeBtn">ダーク切替</button>
+    </header>
+
+    <form class="panel" id="postForm" novalidate>
+      <p class="lead-note">質より量を重視したいため、被りや背反があってもお気になさらず投稿していただけると幸いです</p>
+      <div class="error-banner" id="errorBanner"></div>
+
+      <div class="field">
+        <div class="field-label"><label for="nameInput">お名前</label><span class="req">*</span></div>
+        <p class="desc">
+          どなたか分かれば渾名などでも結構です<br />
+          <span class="req">*</span>全体には公開されませんが、管理者は閲覧でき、お聞きしたいことがある際などに利用させていただきます
+        </p>
+        <input type="text" id="nameInput" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <div class="field-label"><label for="genInput">代</label><span class="req">*</span></div>
+        <p class="desc">数値のみご入力ください（例：22）</p>
+        <input type="text" id="genInput" class="short-input" inputmode="numeric" placeholder="例: 22" />
+      </div>
+
+      <div class="field" id="accField">
+        <div class="field-label">
+          <label for="accInput">確度</label><span class="req">*</span>
+          <button type="button" class="btn-sq detail-btn" id="detailBtn">詳しく<span class="q-icon">?</span></button>
+        </div>
+        <p class="desc">
+          1〜100でご入力下さい<br />
+          目安:教本の中でも着眼点は90〜、その他の記述は80〜、個人的なコツなどは20〜30
+        </p>
+        <div class="detail-box" id="detailBox">
+          高水準の実力を持つ人や審判をされる先生方を母集団とし、その中で合意かつ実行している人の割合を数値とすることを目安としてください。
+        </div>
+        <div class="acc-controls">
+          <div class="acc-num-wrap">
+            <input type="text" id="accInput" inputmode="numeric" value="50" />
+            <span class="desc" style="margin:0;">/ 100</span>
+          </div>
+          <input type="range" id="accSlider" class="acc-slider" min="1" max="100" step="1" value="50" />
+          <span class="acc-badge" id="accBadge">50</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">タグ<span class="req">*</span></div>
+        <p class="desc">上位タグを選ぶと、対応する下位タグが表示されます（上位・下位ともに複数選択可）</p>
+        <div class="chips" id="upperChips"></div>
+        <div class="subtag-container" id="subtagContainer"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-label"><label for="bodyInput">本文</label><span class="req">*</span></div>
+        <textarea id="bodyInput"></textarea>
+      </div>
+
+      <div class="field">
+        <div class="field-label"><label for="noteInput">補足</label></div>
+        <p class="desc">どなたから/どこで聞いたかなど、情報源についての補足があればお願いします（任意）</p>
+        <textarea id="noteInput" style="min-height:76px;"></textarea>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <div class="field-label"><label for="passInput">編集用パスワード</label><span class="req">*</span></div>
+        <p class="desc">閲覧ページからこの投稿を後から編集する際に使用します（文字種・文字数は自由）</p>
+        <input type="text" id="passInput" autocomplete="off" />
+      </div>
+
+      <div class="footer-actions">
+        <span class="status-msg" id="statusMsg"></span>
+        <button type="submit" class="btn-sq btn-primary" id="submitBtn">投稿する</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./board-config.js"></script>
+  <script>
+    const selectedUppers = new Set();
+    const selectedLowers = new Map();
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.onclick = () => {
+      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "light" ? "ダーク切替" : "ライト切替";
+      updateAcc(Number(accSlider.value));
+    };
+
+    const genInput = document.getElementById("genInput");
+    genInput.oninput = () => { genInput.value = genInput.value.replace(/[^0-9]/g, ""); };
+
+    const accField = document.getElementById("accField");
+    const accInput = document.getElementById("accInput");
+    const accSlider = document.getElementById("accSlider");
+    const accBadge = document.getElementById("accBadge");
+    const detailBtn = document.getElementById("detailBtn");
+    const detailBox = document.getElementById("detailBox");
+
+    detailBtn.onclick = () => {
+      const open = detailBox.classList.toggle("open");
+      detailBtn.innerHTML = open ? "閉じる" : '詳しく<span class="q-icon">?</span>';
+    };
+
+    function updateAcc(val) {
+      const n = Math.min(100, Math.max(1, val));
+      accInput.value = String(n);
+      accSlider.value = String(n);
+      const color = getAccColor(n);
+      accField.style.setProperty("--acc-color", color);
+      accSlider.style.background = `linear-gradient(to right, ${color} ${n}%, var(--track-bg) ${n}%)`;
+      const label = n >= 90 ? "着眼点水準" : n >= 80 ? "教本記述水準" : n >= 40 ? "中程度" : "コツ程度";
+      accBadge.textContent = `${n} (${label})`;
+    }
+
+    accSlider.oninput = () => updateAcc(Number(accSlider.value));
+    accInput.oninput = () => {
+      const d = accInput.value.replace(/[^0-9]/g, "");
+      if (!d) { accInput.value = ""; return; }
+      const n = Math.min(100, Number(d));
+      accInput.value = String(n);
+      if (n >= 1) updateAcc(n);
+    };
+
+    function renderTags() {
+      const upperEl = document.getElementById("upperChips");
+      const subEl = document.getElementById("subtagContainer");
+      upperEl.innerHTML = "";
+      subEl.innerHTML = "";
+
+      TAG_CONFIG.forEach((grp) => {
+        const isSel = selectedUppers.has(grp.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (isSel ? " active" : "");
+        btn.textContent = grp.label;
+        btn.onclick = () => {
+          if (isSel) { selectedUppers.delete(grp.id); selectedLowers.delete(grp.id); }
+          else { selectedUppers.add(grp.id); selectedLowers.set(grp.id, new Set()); }
+          renderTags();
+        };
+        upperEl.appendChild(btn);
+
+        if (!isSel) return;
+        const box = document.createElement("div");
+        box.className = "subtag-group";
+        box.innerHTML = `<div class="subtag-title">${grp.label} の下位タグ</div>`;
+        const wrap = document.createElement("div");
+        wrap.className = "chips";
+        const lowers = selectedLowers.get(grp.id);
+        grp.children.forEach((child) => {
+          const cBtn = document.createElement("button");
+          cBtn.type = "button";
+          cBtn.className = "chip" + (lowers.has(child) ? " active" : "");
+          cBtn.textContent = child;
+          cBtn.onclick = () => {
+            lowers.has(child) ? lowers.delete(child) : lowers.add(child);
+            renderTags();
+          };
+          wrap.appendChild(cBtn);
+        });
+        box.appendChild(wrap);
+        subEl.appendChild(box);
+      });
+    }
+
+    document.getElementById("postForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("errorBanner");
+      const statusEl = document.getElementById("statusMsg");
+      const submitBtn = document.getElementById("submitBtn");
+
+      const name = document.getElementById("nameInput").value.trim();
+      const gen = Number(genInput.value);
+      const acc = Number(accInput.value);
+      const body = document.getElementById("bodyInput").value.trim();
+      const supplement = document.getElementById("noteInput").value.trim();
+      const edit_password = document.getElementById("passInput").value;
+
+      const errs = [];
+      if (!name) errs.push("お名前");
+      if (!genInput.value || gen < 1) errs.push("代");
+      if (!accInput.value || acc < 1 || acc > 100) errs.push("確度(1〜100)");
+      if (selectedUppers.size === 0) errs.push("タグ");
+      if (!body) errs.push("本文");
+      if (!edit_password) errs.push("編集用パスワード");
+
+      if (errs.length) {
+        errEl.textContent = `未入力・不正な項目があります：${errs.join("、")}`;
+        errEl.classList.add("show");
+        return;
+      }
+      errEl.classList.remove("show");
+
+      const tags = [];
+      TAG_CONFIG.forEach((grp) => {
+        if (!selectedUppers.has(grp.id)) return;
+        const lowers = selectedLowers.get(grp.id);
+        if (lowers.size > 0) lowers.forEach((c) => tags.push(`${grp.label} / ${c}`));
+        else tags.push(grp.label);
+      });
+
+      submitBtn.disabled = true;
+      statusEl.className = "status-msg";
+      statusEl.textContent = "送信中...";
+
+      const { error } = await sb.from("posts").insert([{
+        name, generation: gen, accuracy: acc, tags, body, supplement, edit_password
+      }]);
+
+      submitBtn.disabled = false;
+      if (error) {
+        errEl.textContent = `送信に失敗しました：${error.message}`;
+        errEl.classList.add("show");
+        statusEl.textContent = "";
+        return;
+      }
+
+      document.getElementById("bodyInput").value = "";
+      document.getElementById("noteInput").value = "";
+      statusEl.className = "status-msg ok";
+      statusEl.textContent = "投稿が完了しました！";
+    };
+
+    updateAcc(50);
+    renderTags();
+  </script>
+</body>
+</html>
