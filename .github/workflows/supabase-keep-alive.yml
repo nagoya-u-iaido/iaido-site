@@ -2,22 +2,25 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "17 3 */2 * *"
+    - cron: "17 0,6,12,18 * * *"
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Read one row from posts
+      - name: Read rows from posts
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            "https://xdnjpcotgcuvkhlkftlm.supabase.co/rest/v1/posts?select=id&limit=1" \
-            -H "apikey: sb_publishable_KaHYLzn6NyFRYTTRp0cs-A_n8QqRT09" \
-            -H "Authorization: Bearer sb_publishable_KaHYLzn6NyFRYTTRp0cs-A_n8QqRT09")
-          echo "HTTP $code"
-          if [ "$code" = "540" ]; then
-            echo "Project is paused. Restore it from the Supabase dashboard."
-            exit 1
-          fi
-          test "$code" = "200"
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" \
+              "https://xdnjpcotgcuvkhlkftlm.supabase.co/rest/v1/posts?select=id&limit=1" \
+              -H "apikey: sb_publishable_KaHYLzn6NyFRYTTRp0cs-A_n8QqRT09" \
+              -H "Authorization: Bearer sb_publishable_KaHYLzn6NyFRYTTRp0cs-A_n8QqRT09")
+            echo "request $i: HTTP $code"
+            if [ "$code" = "540" ]; then
+              echo "Project is paused. Restore it from the Supabase dashboard."
+              exit 1
+            fi
+            test "$code" = "200" || exit 1
+            sleep 5
+          done
